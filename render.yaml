@@ -1,0 +1,78 @@
+# Containercare timeregistrering
+
+Digital timeseddel til Container Care med lønperiode fra den 21. til den 20. hver måned.
+
+## Funktioner
+
+- Login for admin og brugere
+- Admin kan oprette, redigere, give midlertidige koder og slette brugere
+- Brugere kan kun se egne timesedler
+- Admin kan se alle brugeres aktuelle timeseddel og historik
+- Registrering dag for dag
+- Stemplet ind og ud med 15 minutters intervaller
+- Pause i minutter
+- Overtid 50% fra/til
+- Overtid 100% fra/til
+- Automatisk skift af lønperiode 21.-20.
+- Automatisk total for normale timer, pauser, 50% overtid og 100% overtid
+- Printvenlig timeseddel for hele lønperioden
+- Historik over gamle lønperioder, som kan åbnes og printes igen
+- SQLite database gemmes i persistent disk på Render
+
+## Første login
+
+Brugernavn: `admin`  
+Kode: `admin1234`
+
+Skift `ADMIN_PASSWORD` på Render inden rigtig brug.
+
+## Kør lokalt
+
+```bash
+python -m venv .venv
+source .venv/bin/activate   # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+export DATA_DIR=./data       # Windows PowerShell: $env:DATA_DIR="./data"
+python app.py
+```
+
+Åbn: http://localhost:5000
+
+## Upload til GitHub
+
+```bash
+git init
+git add .
+git commit -m "Initial Containercare timeregistrering app"
+git branch -M main
+git remote add origin https://github.com/DIT-BRUGERNAVN/containercare-timeregistrering.git
+git push -u origin main
+```
+
+## Deploy på Render
+
+1. Opret et GitHub repository med disse filer.
+2. Gå til Render og vælg **New > Web Service**.
+3. Vælg dit GitHub repository.
+4. Render kan bruge `render.yaml`, som allerede er med.
+5. Sørg for at der er en disk:
+   - Name: `containercare-data`
+   - Mount path: `/var/data`
+   - Size: `1 GB` eller mere
+6. Sæt environment variables:
+   - `DATA_DIR=/var/data`
+   - `SECRET_KEY` = en lang tilfældig tekst
+   - `ADMIN_PASSWORD` = dit ønskede admin-kodeord
+7. Deploy.
+
+Vigtigt: Render gemmer normalt filer midlertidigt. Appen bruger derfor `/var/data`, som skal være en persistent disk, så database og historik ikke forsvinder ved restart/redeploy.
+
+## Print / PDF
+
+Klik **Åbn/print timeseddel** og derefter **Print / gem som PDF**. På mobil og PC kan browseren printe eller gemme som PDF/billede afhængigt af enhedens printmenu.
+
+## Bemærkninger
+
+- Overtid tælles både som rå timer og som løn-vægtet total: 50% overtid = 1,5x, 100% overtid = 2x.
+- Normal arbejdstid beregnes som stemplet ud minus stemplet ind minus pause.
+- Overtid registreres separat fra tidspunkt til tidspunkt.

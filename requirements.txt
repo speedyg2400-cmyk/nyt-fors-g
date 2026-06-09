@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: containercare-timeregistrering
+    runtime: python
+    plan: starter
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app
+    envVars:
+      - key: DATA_DIR
+        value: /var/data
+      - key: SECRET_KEY
+        generateValue: true
+      - key: ADMIN_PASSWORD
+        value: admin1234
+    disk:
+      name: containercare-data
+      mountPath: /var/data
+      sizeGB: 1
